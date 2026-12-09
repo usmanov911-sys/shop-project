@@ -27,3 +27,5 @@ db.sqlite3-journal
 .idea/
 .vscode/
 *.swp
+# Переменные окружения
+.env
