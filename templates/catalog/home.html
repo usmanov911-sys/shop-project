@@ -1,75 +1,49 @@
-{% load static %}
-<!DOCTYPE html>
-<html lang="ru">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Главная — Интернет-магазин</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
-</head>
-<body>
-    <!-- HEADER -->
-    <header>
-        <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
-            <div class="container">
-                <a class="navbar-brand" href="/">🛒 Shop Project</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
-                <div class="collapse navbar-collapse" id="navbarNav">
-                    <ul class="navbar-nav ms-auto">
-                        <li class="nav-item"><a class="nav-link active" href="/">Главная</a></li>
-                        <li class="nav-item"><a class="nav-link" href="/contacts/">Контакты</a></li>
-                    </ul>
-                </div>
-            </div>
-        </nav>
-    </header>
+{% extends 'base.html' %}
 
-    <!-- BODY -->
-    <main class="container my-5">
-        <div class="p-5 mb-4 bg-light rounded-3">
-            <h1 class="display-5 fw-bold">Добро пожаловать в Shop Project!</h1>
-            <p class="lead">Лучший интернет-магазин с широким ассортиментом товаров.</p>
-            <a href="/contacts/" class="btn btn-primary btn-lg">Связаться с нами</a>
-        </div>
+{% block title %}Каталог товаров{% endblock %}
 
-        <div class="row g-4">
-            <div class="col-md-4">
+{% block content %}
+<h1 class="mb-4">Каталог товаров</h1>
+
+{% if page_obj %}
+    <div class="row row-cols-1 row-cols-md-3 g-4">
+        {% for product in page_obj %}
+            <div class="col">
                 <div class="card h-100 shadow-sm">
-                    <img src="https://picsum.photos/400/200?1" class="card-img-top" alt="Товар 1">
-                    <div class="card-body">
-                        <h5 class="card-title">Категория 1</h5>
-                        <p class="card-text">Описание первой категории товаров.</p>
+                    {% if product.image %}
+                        <img src="{{ product.image.url }}" class="card-img-top" alt="{{ product.name }}" style="height: 200px; object-fit: cover;">
+                    {% else %}
+                        <div class="bg-secondary text-white d-flex align-items-center justify-content-center" style="height: 200px;">Нет фото</div>
+                    {% endif %}
+                    <div class="card-body d-flex flex-column">
+                        <h5 class="card-title">{{ product.name }}</h5>
+                        <p class="card-text text-muted flex-grow-1">{{ product.description|truncatechars:100 }}</p>
+                        <div class="d-flex justify-content-between align-items-center mt-3">
+                            <span class="fw-bold fs-5">{{ product.price }} ₽</span>
+                            <a href="{% url 'catalog:product_detail' product.pk %}" class="btn btn-primary btn-sm">Подробнее</a>
+                        </div>
                     </div>
                 </div>
             </div>
-            <div class="col-md-4">
-                <div class="card h-100 shadow-sm">
-                    <img src="https://picsum.photos/400/200?2" class="card-img-top" alt="Товар 2">
-                    <div class="card-body">
-                        <h5 class="card-title">Категория 2</h5>
-                        <p class="card-text">Описание второй категории товаров.</p>
-                    </div>
-                </div>
-            </div>
-            <div class="col-md-4">
-                <div class="card h-100 shadow-sm">
-                    <img src="https://picsum.photos/400/200?3" class="card-img-top" alt="Товар 3">
-                    <div class="card-body">
-                        <h5 class="card-title">Категория 3</h5>
-                        <p class="card-text">Описание третьей категории товаров.</p>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </main>
+        {% endfor %}
+    </div>
 
-    <!-- FOOTER -->
-    <footer class="bg-dark text-white text-center py-4 mt-5">
-        <p class="mb-0">&copy; 2026 Shop Project. Все права защищены.</p>
-    </footer>
-
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
-</body>
-</html>
+    <nav aria-label="Навигация по страницам" class="mt-5">
+        <ul class="pagination justify-content-center">
+            {% if page_obj.has_previous %}
+                <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}">← Назад</a></li>
+            {% else %}
+                <li class="page-item disabled"><span class="page-link">← Назад</span></li>
+            {% endif %}
+            <li class="page-item active"><span class="page-link">Стр. {{ page_obj.number }} из {{ page_obj.paginator.num_pages }}</span></li>
+            {% if page_obj.has_next %}
+                <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}">Вперёд →</a></li>
+            {% else %}
+                <li class="page-item disabled"><span class="page-link">Вперёд →</span></li>
+            {% endif %}
+        </ul>
+    </nav>
+{% else %}
+    <div class="alert alert-info">Товары пока не добавлены. <a href="{% url 'catalog:product_create' %}">Добавить первый товар</a></div>
+{% endif %}
+{% endblock %}
