@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+
+{% block title %}{% if form.instance.pk %}Редактировать запись{% else %}Новая запись{% endif %}{% endblock %}
+
+{% block content %}
+<h1 class="mb-4">{% if form.instance.pk %}Редактирование записи{% else %}Создание новой записи{% endif %}</h1>
+
+<div class="card shadow-sm">
+    <div class="card-body">
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            
+            <div class="mb-3">
+                <label class="form-label">Заголовок</label>
+                {{ form.title }}
+                {% if form.title.errors %}<div class="text-danger">{{ form.title.errors.0 }}</div>{% endif %}
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Содержимое</label>
+                {{ form.content }}
+                {% if form.content.errors %}<div class="text-danger">{{ form.content.errors.0 }}</div>{% endif %}
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Превью</label>
+                {{ form.preview }}
+            </div>
+
+            <div class="mb-3 form-check">
+                {{ form.is_published }}
+                <label class="form-check-label" for="{{ form.is_published.id_for_label }}">Опубликовать</label>
+            </div>
+
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-success">💾 Сохранить</button>
+                <a href="{% url 'blog:post_list' %}" class="btn btn-secondary">Отмена</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
