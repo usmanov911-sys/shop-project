@@ -42,6 +42,13 @@ class ProductForm(forms.ModelForm):
         self._check_forbidden_words(name, 'name')
         return name
 
+    def clean_price(self):
+        """Валидация цены — не может быть отрицательной"""
+        price = self.cleaned_data.get('price')
+        if price is not None and price < 0:
+            raise ValidationError('Цена продукта не может быть отрицательной. Введите значение больше или равное нулю.')
+        return price
+
     def clean_description(self):
         """Валидация поля description на запрещённые слова"""
         description = self.cleaned_data.get('description', '')
